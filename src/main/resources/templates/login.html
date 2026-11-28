@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>AutoSphere | Showroom Access</title>
+<link rel="stylesheet" th:href="@{/css/style2.css}">
+</head>
+<body>
+<div th:replace="~{mainheader :: headerFragment}"></div>
+<main>
+    <div class="form-container">
+        <h2>AutoSphere Showroom</h2>
+        <p style="text-align:center;">No account required. Proceed directly to the bespoke vehicle configurator.</p>
+        <a th:href="@{/configure}" style="display:block; text-align:center; margin-top:20px; color:var(--neon-cyan);">Start Configuring</a>
+    </div>
+</main>
+<footer>
+    <p>&copy; 2026 AutoSphere Showroom. All rights reserved.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>AutoSphere | Legacy Catalog</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{userheader :: headerFragment}"></div>
+<h2>AutoSphere Modification Catalog</h2>
+<div style="text-align:center; margin-top: 20px;">
+    <a th:href="@{/configure}" class="add-button">Select Vehicle Chassis</a>
+</div>
+</body>
+</html>

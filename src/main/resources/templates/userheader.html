@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="headerFragment">
+    <nav>
+        <ul>
+            <li><a th:href="@{/}">Showroom</a></li>
+            <li><a th:href="@{/configure}">Select Chassis</a></li>
+            <li><a th:href="@{/build-cart}">Build Cart (<span id="headerCartCount">0</span>)</a></li>
+        </ul>
+    </nav>
+    <script>
+        (function () {
+            try {
+                const build = JSON.parse(sessionStorage.getItem('autosphere_build') || '{}');
+                const count = Array.isArray(build.selectedIds) ? build.selectedIds.length : 0;
+                const el = document.getElementById('headerCartCount');
+                if (el) el.textContent = count;
+            } catch (e) {}
+        })();
+    </script>
+</div>
+</body>
+</html>

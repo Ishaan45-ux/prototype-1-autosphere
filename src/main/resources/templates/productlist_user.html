@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Autosphere Studio — Live Configurator</title>
+    <link rel="stylesheet" th:href="@{/css/headerstyle.css}">
+    <link rel="stylesheet" th:href="@{/css/style2.css}">
+</head>
+<body>
+<div th:replace="~{userheader :: headerFragment}"></div>
+
+<div class="studio-layout">
+    <!-- LEFT: LIVE VISUAL STUDIO STAGE -->
+    <div class="studio-stage-wrap">
+        <div class="stage-header">
+            <div>
+                <span class="stage-badge" id="stageChassisBadge" th:text="${chassisType}">CHASSIS</span>
+                <h2 id="stageModelTitle" style="margin: 6px 0 0 0; font-size: 22px;" th:text="${selectedModel}">Vehicle Model</h2>
+            </div>
+            <a th:href="@{/configure}" style="color: #94a3b8; font-size: 13px; text-decoration: underline;">Change Vehicle</a>
+        </div>
+
+        <div class="car-canvas" id="carCanvas">
+            <img id="carBaseImg" class="car-base-img" th:src="@{${baseImageUrl}}" alt="Configured Vehicle">
+            <div id="paintTintOverlay" class="paint-tint-overlay"></div>
+            <img id="wheelFrontOverlay" class="wheel-overlay wheel-front" src="" alt="Front Wheel">
+            <img id="wheelRearOverlay" class="wheel-overlay wheel-rear" src="" alt="Rear Wheel">
+            <div id="aeroBadgeOverlay" class="aero-badge-overlay">AERO PACKAGE EQUIPPED</div>
+        </div>
+
+        <div class="equipped-pills" id="equippedPills">
+            <span class="eq-pill">Factory Base Spec</span>
+        </div>
+
+        <div id="ruleAlert" class="rule-alert"></div>
+
+        <div class="ledger-card">
+            <div class="ledger-row">
+                <span>Base Vehicle Price</span>
+                <span id="basePriceText">$0.00</span>
+            </div>
+            <div class="ledger-row">
+                <span>Selected Accessories (<span id="modCountText">0</span>)</span>
+                <span id="modsPriceText">$0.00</span>
+            </div>
+            <div class="ledger-row total">
+                <span>Total Configured Build</span>
+                <span id="totalPriceText">$0.00</span>
+            </div>
+            <div class="ledger-row deposit">
+                <span>10% Booking Deposit (Due Today)</span>
+                <span id="depositPriceText">$0.00</span>
+            </div>
+            <div class="ledger-row">
+                <span>90% Delivery Balance (Due on Handover)</span>
+                <span id="balancePriceText">$0.00</span>
+            </div>
+
+            <button type="button" class="checkout-cta" onclick="proceedToCart()">
+                Proceed to Build Cart & 10% Deposit →
+            </button>
+        </div>
+    </div>
+
+    <!-- RIGHT: VEHICLE-SPECIFIC ACCESSORIES & AI CONCIERGE -->
+    <div class="drawer-panel">
+        <h3 style="margin-top: 0;">
+            1. Customize Parts & Finishes
+            <span style="font-size: 13px; color: #94a3b8; font-weight: 400;"
+                  th:text="'(' + ${totalOptionCount} + ' compatible options)'"></span>
+        </h3>
+
+        <div class="cat-tabs" id="catTabs">
+            <button type="button" class="cat-tab active" onclick="filterCategory('ALL', this)">All Parts</button>
+            <button type="button" class="cat-tab"
+                    th:each="entry : ${optionsByCategory}"
+                    th:text="${entry.key}"
+                    th:attr="data-cat=${entry.key}"
+                    onclick="filterCategory(this.dataset.cat, this)">CATEGORY</button>
+        </div>
+
+    <div class="mod-grid" id="modGrid">
+    <th:block th:each="entry : ${optionsByCategory}">
+        <div th:each="opt : ${entry.value}"
+             class="mod-card"
+             th:attr="data-id=${opt.id},
+                      data-name=${opt.name},
+                      data-category=${opt.category},
+                      data-price=${opt.price},
+                      data-chassis=${opt.compatibleChassis},
+                      data-group=${opt.exclusiveGroup != null ? opt.exclusiveGroup : ''},
+                      data-img=${opt.layerImageUrl}"
+             onclick="toggleModification(this)">
+
+            <div class="mod-visual">
+                <div th:if="${opt.category == 'PAINT'}"
+                     class="paint-swatch"
+                     th:attr="data-paint-name=${opt.name}"></div>
+
+                <img th:if="${opt.category != 'PAINT' and opt.layerImageUrl != null and !#strings.isEmpty(opt.layerImageUrl)}"
+                     th:src="@{${opt.layerImageUrl}}"
+                     onerror="this.style.display='none'"
+                     alt="Accessory">
+                <span th:if="${opt.category != 'PAINT' and (opt.layerImageUrl == null or #strings.isEmpty(opt.layerImageUrl))}"
+                      style="font-size: 20px;">⚙</span>
+            </div>
+
+            <div class="mod-info">
+                <div class="mod-title" th:text="${opt.name}">Part Name</div>
+                <div class="mod-desc" th:text="${opt.description}">Part Description</div>
+                <div class="mod-meta" th:text="${opt.category + ' • ' + opt.compatibleChassis}">CATEGORY</div>
+            </div>
+
+            <div class="mod-action">
+                <div class="mod-price" th:text="${'+$' + #numbers.formatDecimal(opt.price, 1, 'COMMA', 2, 'POINT')}">+$0.00</div>
+                <button type="button" class="toggle-btn">Equip</button>
+            </div>
+        </div>
+    </th:block>
+</div>
+
+        <!-- AI Showroom Concierge -->
+        <div class="ai-box">
+            <div style="font-weight: 700; font-size: 14px; margin-bottom: 8px; color: #60a5fa;">
+                ✨ Autosphere AI Build Concierge
+            </div>
+            <div class="ai-messages" id="aiMessages">
+                Ask me about compatible rims, spoilers, or order balances (e.g., <em>"What parts fit my vehicle?"</em>).
+            </div>
+            <div class="ai-input-row">
+                <input type="text" id="aiInput" placeholder="Ask the showroom specialist..." onkeypress="if(event.key==='Enter') sendAiMessage()">
+                <button type="button" onclick="sendAiMessage()">Ask</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const serverModel = /*[[${selectedModel}]]*/ 'Porsche 911 GT3 RS';
+    const serverChassis = /*[[${chassisType}]]*/ 'PORSCHE_911';
+    const serverBasePrice = Number(/*[[${basePrice}]]*/ 145000);
+    const serverImageUrl = /*[[${baseImageUrl}]]*/ '/uploads/porsche%20model%201.jpg';
+
+    const savedState = JSON.parse(sessionStorage.getItem('autosphere_build') || '{}');
+    const sameVehicle = savedState.chassisType === serverChassis && savedState.modelName === serverModel;
+
+    const vehicleState = {
+        modelName: serverModel,
+        chassisType: serverChassis,
+        basePrice: serverBasePrice,
+        imageUrl: serverImageUrl,
+        selectedIds: sameVehicle && Array.isArray(savedState.selectedIds)
+            ? savedState.selectedIds.map(Number)
+            : []
+    };
+
+    function resolvePaintHex(name) {
+        const n = (name || '').toLowerCase();
+        if (n.includes('red') || n.includes('pyro') || n.includes('crimson')) return '#dc2626';
+        if (n.includes('blue') || n.includes('miami') || n.includes('sapphire')) return '#0284c7';
+        if (n.includes('green') || n.includes('verde') || n.includes('emerald')) return '#16a34a';
+        if (n.includes('yellow') || n.includes('gold') || n.includes('racing')) return '#eab308';
+        if (n.includes('white') || n.includes('chalk')) return '#f8fafc';
+        if (n.includes('silver') || n.includes('gt')) return '#94a3b8';
+        return '#1e293b';
+    }
+
+    function initStudio() {
+        document.querySelectorAll('.paint-swatch').forEach(el => {
+            el.style.backgroundColor = resolvePaintHex(el.dataset.paintName);
+        });
+        saveBuildState();
+        syncSelectionUI();
+        refreshPreviewFromServer();
+    }
+
+    function filterCategory(cat, btn) {
+        document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.mod-card').forEach(card => {
+            card.style.display = (cat === 'ALL' || card.dataset.category === cat) ? 'flex' : 'none';
+        });
+    }
+
+    function toggleModification(card) {
+        const id = Number(card.dataset.id);
+        const group = card.dataset.group;
+        const idx = vehicleState.selectedIds.indexOf(id);
+
+        if (idx > -1) {
+            vehicleState.selectedIds.splice(idx, 1);
+        } else {
+            if (group && group !== 'null' && group !== '') {
+                document.querySelectorAll('.mod-card').forEach(other => {
+                    if (other.dataset.group === group) {
+                        const otherId = Number(other.dataset.id);
+                        const oIdx = vehicleState.selectedIds.indexOf(otherId);
+                        if (oIdx > -1) vehicleState.selectedIds.splice(oIdx, 1);
+                    }
+                });
+            }
+            vehicleState.selectedIds.push(id);
+        }
+
+        saveBuildState();
+        syncSelectionUI();
+        refreshPreviewFromServer();
+    }
+
+    function syncSelectionUI() {
+        const hdrCount = document.getElementById('headerCartCount');
+        if (hdrCount) hdrCount.textContent = vehicleState.selectedIds.length;
+        const pillsWrap = document.getElementById('equippedPills');
+        pillsWrap.innerHTML = '';
+
+        let activePaintHex = null;
+        let activeWheelImg = null;
+        let activeAeroName = null;
+
+        document.querySelectorAll('.mod-card').forEach(card => {
+            const id = Number(card.dataset.id);
+            const isSelected = vehicleState.selectedIds.includes(id);
+            card.classList.toggle('selected', isSelected);
+            card.querySelector('.toggle-btn').textContent = isSelected ? 'Equipped ✓' : 'Equip';
+
+            if (isSelected) {
+                const pill = document.createElement('span');
+                pill.className = 'eq-pill';
+                pill.textContent = card.dataset.name;
+                pillsWrap.appendChild(pill);
+
+                if (card.dataset.category === 'PAINT') {
+                    activePaintHex = resolvePaintHex(card.dataset.name);
+                }
+                if (card.dataset.category === 'WHEELS' && card.dataset.img) {
+                    activeWheelImg = card.dataset.img;
+                }
+                if (card.dataset.category === 'EXTERIOR') {
+                    activeAeroName = card.dataset.name;
+                }
+            }
+        });
+
+        if (pillsWrap.children.length === 0) {
+            pillsWrap.innerHTML = '<span class="eq-pill">Factory Base Spec</span>';
+        }
+
+        const tint = document.getElementById('paintTintOverlay');
+        const canvas = document.getElementById('carCanvas');
+        if (activePaintHex) {
+            tint.style.backgroundColor = activePaintHex;
+            tint.style.opacity = '0.45';
+            canvas.style.boxShadow = `inset 0 0 65px ${activePaintHex}55`;
+        } else {
+            tint.style.opacity = '0';
+            canvas.style.boxShadow = 'none';
+        }
+
+        const wf = document.getElementById('wheelFrontOverlay');
+        const wr = document.getElementById('wheelRearOverlay');
+        if (activeWheelImg) {
+            wf.src = activeWheelImg;
+            wr.src = activeWheelImg;
+            wf.style.display = 'block';
+            wr.style.display = 'block';
+        } else {
+            wf.style.display = 'none';
+            wr.style.display = 'none';
+        }
+
+        const aeroBadge = document.getElementById('aeroBadgeOverlay');
+        if (activeAeroName) {
+            aeroBadge.textContent = 'AERO: ' + activeAeroName.toUpperCase();
+            aeroBadge.style.display = 'block';
+        } else {
+            aeroBadge.style.display = 'none';
+        }
+    }
+
+    function saveBuildState() {
+        sessionStorage.setItem('autosphere_build', JSON.stringify(vehicleState));
+    }
+
+    async function refreshPreviewFromServer() {
+        const alertBox = document.getElementById('ruleAlert');
+        alertBox.style.display = 'none';
+
+        try {
+            const res = await fetch('/api/preview', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chassisType: vehicleState.chassisType,
+                    basePrice: vehicleState.basePrice,
+                    modificationIds: vehicleState.selectedIds
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                alertBox.textContent = data.error || 'Incompatible modification combination.';
+                alertBox.style.display = 'block';
+                return;
+            }
+
+            const fmt = n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const base = Number(data.basePrice ?? vehicleState.basePrice);
+            const total = Number(data.totalPrice ?? base);
+
+            document.getElementById('basePriceText').textContent = fmt(base);
+            document.getElementById('modCountText').textContent = vehicleState.selectedIds.length;
+            document.getElementById('modsPriceText').textContent = fmt(total - base);
+            document.getElementById('totalPriceText').textContent = fmt(total);
+            document.getElementById('depositPriceText').textContent = fmt(data.bookingDeposit ?? total * 0.10);
+            document.getElementById('balancePriceText').textContent = fmt(data.deliveryDues ?? total * 0.90);
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function proceedToCart() {
+        saveBuildState();
+        window.location.href = '/build-cart';
+    }
+
+    async function sendAiMessage() {
+        const input = document.getElementById('aiInput');
+        const box = document.getElementById('aiMessages');
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        box.innerHTML += `<div style="margin-top:6px;"><strong>You:</strong> ${msg}</div>`;
+        input.value = '';
+
+        try {
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: `[Active Vehicle: ${vehicleState.modelName} (${vehicleState.chassisType})] ${msg}` })
+            });
+            const data = await res.json();
+            box.innerHTML += `<div style="margin-top:6px; color:#93c5fd;"><strong>Concierge:</strong> ${data.reply || data.response || JSON.stringify(data)}</div>`;
+            box.scrollTop = box.scrollHeight;
+        } catch (e) {
+            box.innerHTML += `<div style="color:#f87171;">Concierge unavailable right now.</div>`;
+        }
+    }
+
+    initStudio();
+</script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>AutoSphere | Select Base Chassis</title>
+<link rel="stylesheet" th:href="@{/css/style1.css}">
+<style>
+    .chassis-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+        gap: 28px;
+        width: 100%;
+        max-width: 1220px;
+        margin: 20px auto 50px;
+    }
+    .chassis-card {
+        background: rgba(15, 23, 42, 0.78);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 22px;
+        padding: 24px 22px 26px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .chassis-card:hover {
+        transform: translateY(-8px);
+        border-color: var(--neon-cyan);
+        box-shadow: 0 14px 40px rgba(0, 243, 255, 0.25);
+    }
+    .chassis-top-row {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+    .chassis-badge {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 1.4px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(0, 243, 255, 0.12);
+        color: var(--neon-cyan);
+        border: 1px solid rgba(0, 243, 255, 0.35);
+    }
+    .deposit-badge {
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(57, 255, 20, 0.12);
+        color: #39ff14;
+        border: 1px solid rgba(57, 255, 20, 0.38);
+    }
+    .chassis-photo-wrap {
+        width: 100%;
+        height: 205px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #0b1220;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 14px;
+    }
+    .chassis-card .chassis-photo {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        object-fit: cover;
+        display: block;
+        opacity: 1 !important;
+        animation: none !important;
+        -webkit-mask: none !important;
+        mask: none !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        transition: transform 0.45s ease;
+    }
+    .chassis-card:hover .chassis-photo {
+        transform: scale(1.05);
+    }
+    .chassis-card h3 {
+        font-size: 1.45rem;
+        margin: 4px 0 6px;
+        color: #ffffff;
+    }
+    .chassis-price {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--neon-lime);
+        margin: 4px 0 10px;
+    }
+    .spec-pills {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+    .spec-pill {
+        font-size: 0.75rem;
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 999px;
+        padding: 4px 10px;
+    }
+    .chassis-desc {
+        font-size: 0.92rem !important;
+        color: #cbd5e1 !important;
+        margin: 0 0 22px 0 !important;
+        line-height: 1.5;
+    }
+    .select-chassis-btn {
+        margin-top: auto;
+        display: inline-block;
+        padding: 12px 28px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #6366f1, var(--neon-pink));
+        box-shadow: 0 6px 20px rgba(255, 0, 170, 0.35);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .select-chassis-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 28px rgba(255, 0, 170, 0.6);
+    }
+</style>
+</head>
+<body>
+<header>
+    <h1>AUTOSPHERE CONFIGURATOR</h1>
+</header>
+
+<div th:replace="~{userheader :: headerFragment}"></div>
+
+<main>
+    <h2>Select Your Flagship Vehicle</h2>
+    <p>Choose your supercar or hypercar platform to launch the live studio configurator with compatible OEM parts and a 10% booking deposit.</p>
+
+    <div class="chassis-grid">
+        <div class="chassis-card">
+            <div class="chassis-top-row">
+                <span class="chassis-badge">PORSCHE_911</span>
+                <span class="deposit-badge">10% Deposit: $24,130</span>
+            </div>
+            <div class="chassis-photo-wrap">
+                <img class="chassis-photo" src="/uploads/porsche model 1.jpg" alt="Porsche 911 GT3 RS">
+            </div>
+            <h3>Porsche 911 GT3 RS</h3>
+            <div class="chassis-price">$241,300</div>
+            <div class="spec-pills">
+                <span class="spec-pill">518 HP</span>
+                <span class="spec-pill">4.0L Flat-6</span>
+                <span class="spec-pill">0-60 in 3.0s</span>
+                <span class="spec-pill">184 MPH</span>
+            </div>
+            <p class="chassis-desc">Track-honed 992 GT3 RS with active DRS swan-neck aerodynamics, centerlock forged wheels, and Weissach upgrades.</p>
+            <a class="select-chassis-btn"
+               th:href="@{/accessories(model='Porsche 911 GT3 RS', chassis='PORSCHE_911', basePrice='241300')}">
+                Configure 911 GT3 RS
+            </a>
+        </div>
+
+        <div class="chassis-card">
+            <div class="chassis-top-row">
+                <span class="chassis-badge">LAMBORGHINI_HURACAN</span>
+                <span class="deposit-badge">10% Deposit: $26,500</span>
+            </div>
+            <div class="chassis-photo-wrap">
+                <img class="chassis-photo" src="/uploads/lambhorgini_huracan.jpg" alt="Lamborghini Huracan EVO">
+            </div>
+            <h3>Lamborghini Hurac&aacute;n EVO</h3>
+            <div class="chassis-price">$265,000</div>
+            <div class="spec-pills">
+                <span class="spec-pill">631 HP</span>
+                <span class="spec-pill">5.2L V10</span>
+                <span class="spec-pill">0-60 in 2.9s</span>
+                <span class="spec-pill">202 MPH</span>
+            </div>
+            <p class="chassis-desc">Naturally aspirated Sant'Agata V10 icon with LDVI predictive dynamics, forged carbon aero, and titanium exhaust options.</p>
+            <a class="select-chassis-btn"
+               th:href="@{/accessories(model='Lamborghini Huracán EVO', chassis='LAMBORGHINI_HURACAN', basePrice='265000')}">
+                Configure Hurac&aacute;n EVO
+            </a>
+        </div>
+
+        <div class="chassis-card">
+            <div class="chassis-top-row">
+                <span class="chassis-badge">KOENIGSEGG_AGERA</span>
+                <span class="deposit-badge">10% Deposit: $250,000</span>
+            </div>
+            <div class="chassis-photo-wrap">
+                <img class="chassis-photo" src="/uploads/koenigsegg-agera.jpg" alt="Koenigsegg Agera RS">
+            </div>
+            <h3>Koenigsegg Agera RS</h3>
+            <div class="chassis-price">$2,500,000</div>
+            <div class="spec-pills">
+                <span class="spec-pill">1,160 HP</span>
+                <span class="spec-pill">5.0L Twin-Turbo V8</span>
+                <span class="spec-pill">0-60 in 2.8s</span>
+                <span class="spec-pill">277 MPH</span>
+            </div>
+            <p class="chassis-desc">World-record Swedish megacar featuring KNC bare carbon weave, Aircore hollow carbon wheels, and Triplex active aero.</p>
+            <a class="select-chassis-btn"
+               th:href="@{/accessories(model='Koenigsegg Agera RS', chassis='KOENIGSEGG_AGERA', basePrice='2500000')}">
+                Configure Agera RS
+            </a>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <p>&copy; 2026 AutoSphere Showroom. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

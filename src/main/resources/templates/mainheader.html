@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>AutoSphere Navigation</title>
+</head>
+<body>
+
+<div th:fragment="headerFragment">
+    <header style="text-align:center; padding-top: 20px;">
+        <h1 style="margin:0; font-size:1.8rem; letter-spacing:2px; text-transform:uppercase;">AutoSphere Showroom</h1>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a th:href="@{/}">Showroom</a></li>
+            <li><a th:href="@{/configure}">Configure Car</a></li>
+            <li><a th:href="@{/build-cart}">Build Cart</a></li>
+        </ul>
+    </nav>
+</div>
+
+</body>
+</html>
+
+

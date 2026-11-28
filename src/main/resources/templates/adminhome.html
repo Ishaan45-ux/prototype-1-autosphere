@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>AutoSphere | Legacy Admin Portal</title>
+<link rel="stylesheet" th:href="@{/css/style1.css}">
+</head>
+<body>
+<header>
+    <h2>AUTOSPHERE SHOWROOM</h2>
+</header>
+<div th:replace="~{mainheader :: headerFragment}"></div>
+<main>
+    <h2>Showroom Configurator Active</h2>
+    <p>Please use the AutoSphere Car Configurator to customize vehicles and review builds.</p>
+    <a th:href="@{/configure}">Go to Configurator</a>
+</main>
+<footer>
+    <p>&copy; 2026 AutoSphere Showroom. All rights reserved.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Autosphere — Build Cart & 10% Deposit Gateway</title>
+    <link rel="stylesheet" th:href="@{/css/headerstyle.css}">
+    <link rel="stylesheet" th:href="@{/css/style2.css}">
+</head>
+<body>
+<div th:replace="~{userheader :: headerFragment}"></div>
+
+<div class="checkout-wrap">
+    <!-- LEFT: BUILD CART & 10/90 LEDGER -->
+    <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h2 style="margin:0;">Your Custom Build Cart</h2>
+            <a id="backToConfigLink" href="/configure" style="color:#60a5fa; font-size:13px;">← Back to Configurator</a>
+        </div>
+
+        <div class="vehicle-banner">
+            <img id="cartCarImg" src="/uploads/porsche%20model%201.jpg" alt="Vehicle">
+            <div>
+                <div id="cartChassis" style="font-size:11px; color:#f87171; font-weight:700;">CHASSIS</div>
+                <h3 id="cartModelName" style="margin:3px 0;">Vehicle Model</h3>
+                <div id="cartBasePrice" style="font-size:14px; color:#94a3b8;">Base: $0.00</div>
+            </div>
+        </div>
+
+        <h4 style="margin: 0 0 10px 0; color:#cbd5e1;">Equipped Accessories & Packages</h4>
+        <div class="item-list" id="cartItemsList">
+            <div style="color:#94a3b8; font-size:13px;">Loading build items...</div>
+        </div>
+
+        <div class="summary-line">
+            <span>Base Vehicle</span>
+            <span id="sumBase">$0.00</span>
+        </div>
+        <div class="summary-line">
+            <span>Accessories & Upgrades</span>
+            <span id="sumMods">$0.00</span>
+        </div>
+        <div class="summary-line grand">
+            <span>Total Vehicle Build</span>
+            <span id="sumTotal">$0.00</span>
+        </div>
+        <div class="summary-line deposit-highlight">
+            <span>10% Booking Deposit (Payable Now)</span>
+            <span id="sumDeposit">$0.00</span>
+        </div>
+        <div class="summary-line">
+            <span>90% Remaining Balance (Due at Delivery)</span>
+            <span id="sumBalance">$0.00</span>
+        </div>
+    </div>
+
+    <!-- RIGHT: CUSTOMER DETAILS & SIMULATED DEPOSIT PAYMENT GATEWAY -->
+    <div class="panel">
+        <h2 style="margin-top:0;">10% Booking Deposit Gateway</h2>
+
+        <div th:if="${errorMessage}" class="error-banner" th:text="${errorMessage}"></div>
+        <div id="clientError" class="error-banner" style="display:none;"></div>
+
+        <form id="orderForm" th:action="@{/orders}" method="post">
+            <input type="hidden" name="baseModelName" id="formBaseModelName">
+            <input type="hidden" name="chassisType" id="formChassisType">
+            <input type="hidden" name="basePrice" id="formBasePrice">
+            <div id="hiddenModInputs"></div>
+
+            <div class="form-group">
+                <label>Full Name (Buyer / Title Holder)</label>
+                <input type="text" name="customerName" id="customerName" required placeholder="e.g. Aarav Sharma">
+            </div>
+            <div class="form-group">
+                <label>Email Address (For Build Ledger & Receipt)</label>
+                <input type="email" name="customerEmail" id="customerEmail" required placeholder="aarav@example.com">
+            </div>
+
+            <div style="margin: 18px 0 10px 0; font-weight:700; font-size:14px; color:#e2e8f0;">
+                Select Payment Method
+            </div>
+            <div class="pay-tabs">
+                <button type="button" class="pay-tab active" onclick="switchPayTab('CARD', this)">Credit / Debit Card</button>
+                <button type="button" class="pay-tab" onclick="switchPayTab('UPI', this)">UPI Instant</button>
+                <button type="button" class="pay-tab" onclick="switchPayTab('WIRE', this)">Escrow Wire</button>
+            </div>
+
+            <div id="payCardFields">
+                <div class="form-group">
+                    <label>Card Number</label>
+                    <input type="text" id="cardNumber" maxlength="19" value="4532 •••• •••• 8841" required>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Expiry (MM/YY)</label>
+                        <input type="text" id="cardExpiry" maxlength="5" value="09/29" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CVV</label>
+                        <input type="password" id="cardCvv" maxlength="4" value="842" required>
+                    </div>
+                </div>
+            </div>
+
+            <div id="payUpiFields" style="display:none;">
+                <div class="form-group">
+                    <label>UPI ID / VPA</label>
+                    <input type="text" id="upiId" placeholder="username@okaxis">
+                </div>
+            </div>
+
+            <div id="payWireFields" style="display:none;">
+                <div style="background:#0f131c; border:1px solid #334155; padding:12px; border-radius:8px; font-size:13px; color:#94a3b8; margin-bottom:12px;">
+                    Instant Escrow Reservation: Your build slot will be locked under provisional wire reference <strong>ESC-AUTOSPHERE-2026</strong>.
+                </div>
+            </div>
+
+            <button type="submit" class="pay-btn" id="paySubmitBtn">
+                Authorize 10% Deposit & Lock Build
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const buildState = JSON.parse(sessionStorage.getItem('autosphere_build') || '{}');
+    if (!buildState.chassisType) {
+        buildState.modelName = 'Porsche 911 GT3 RS';
+        buildState.chassisType = 'PORSCHE_911';
+        buildState.basePrice = 145000;
+        buildState.imageUrl = '/uploads/porsche%20model%201.jpg';
+        buildState.selectedIds = [];
+    }
+
+    const fmt = n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function switchPayTab(mode, btn) {
+        document.querySelectorAll('.pay-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('payCardFields').style.display = mode === 'CARD' ? 'block' : 'none';
+        document.getElementById('payUpiFields').style.display = mode === 'UPI' ? 'block' : 'none';
+        document.getElementById('payWireFields').style.display = mode === 'WIRE' ? 'block' : 'none';
+    }
+
+    function removeBuildItem(modId) {
+        buildState.selectedIds = (buildState.selectedIds || []).filter(id => Number(id) !== Number(modId));
+        sessionStorage.setItem('autosphere_build', JSON.stringify(buildState));
+        loadCartAndCalculate();
+    }
+
+    async function loadCartAndCalculate() {
+        document.getElementById('backToConfigLink').href =
+            `/accessories?model=${encodeURIComponent(buildState.modelName)}&chassis=${encodeURIComponent(buildState.chassisType)}&basePrice=${encodeURIComponent(buildState.basePrice)}`;
+
+        document.getElementById('cartCarImg').src = buildState.imageUrl || '/uploads/porsche%20model%201.jpg';
+        document.getElementById('cartChassis').textContent = buildState.chassisType;
+        document.getElementById('cartModelName').textContent = buildState.modelName;
+        document.getElementById('cartBasePrice').textContent = 'Base: ' + fmt(buildState.basePrice);
+
+        document.getElementById('formBaseModelName').value = buildState.modelName;
+        document.getElementById('formChassisType').value = buildState.chassisType;
+        document.getElementById('formBasePrice').value = buildState.basePrice;
+
+        const hiddenWrap = document.getElementById('hiddenModInputs');
+        hiddenWrap.innerHTML = '';
+        (buildState.selectedIds || []).forEach(id => {
+            const inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = 'modificationIds';
+            inp.value = id;
+            hiddenWrap.appendChild(inp);
+        });
+
+        const errBox = document.getElementById('clientError');
+        errBox.style.display = 'none';
+
+        try {
+            const res = await fetch('/api/preview', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chassisType: buildState.chassisType,
+                    basePrice: buildState.basePrice,
+                    modificationIds: buildState.selectedIds || []
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                errBox.textContent = data.error || 'Build validation failed.';
+                errBox.style.display = 'block';
+                return;
+            }
+
+            const listEl = document.getElementById('cartItemsList');
+            const items = data.selectedModifications || [];
+            if (items.length === 0) {
+                listEl.innerHTML = '<div style="color:#94a3b8; font-size:13px;">No extra accessories added (Factory Standard Build).</div>';
+            } else {
+                listEl.innerHTML = items.map(m => `
+                    <div class="cart-item">
+                        <div>
+                            <div style="font-weight:700; font-size:14px;">${m.name}</div>
+                            <div style="font-size:12px; color:#94a3b8;">${m.category}</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span style="font-weight:700;">+${fmt(m.price)}</span>
+                            <button type="button" class="remove-btn" onclick="removeBuildItem(${m.id})">Remove</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const base = Number(data.basePrice ?? buildState.basePrice);
+            const total = Number(data.totalPrice ?? base);
+            const deposit = Number(data.bookingDeposit ?? total * 0.10);
+            const balance = Number(data.deliveryDues ?? total * 0.90);
+
+            document.getElementById('sumBase').textContent = fmt(base);
+            document.getElementById('sumMods').textContent = fmt(total - base);
+            document.getElementById('sumTotal').textContent = fmt(total);
+            document.getElementById('sumDeposit').textContent = fmt(deposit);
+            document.getElementById('sumBalance').textContent = fmt(balance);
+            document.getElementById('paySubmitBtn').textContent = `Authorize ${fmt(deposit)} Deposit & Lock Build`;
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+        const btn = document.getElementById('paySubmitBtn');
+        if (btn.dataset.authorized === 'true') return;
+        e.preventDefault();
+        btn.disabled = true;
+        btn.textContent = 'Authorizing Payment with Escrow Gateway...';
+        setTimeout(() => {
+            btn.dataset.authorized = 'true';
+            this.submit();
+        }, 900);
+    });
+
+    loadCartAndCalculate();
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>AutoSphere | Bespoke Car Showroom</title>
+    <link rel="stylesheet" th:href="@{/css/style00.css}">
+    <link rel="stylesheet" th:href="@{/css/headerstyle.css}">
+    <style>
+        .hero-cta {
+            display: inline-block;
+            margin-bottom: 36px;
+            padding: 15px 38px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #020617;
+            background: linear-gradient(135deg, var(--neon-cyan), #39ff14);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.45);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hero-cta:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 0 38px rgba(0, 243, 255, 0.75);
+        }
+        .showroom-highlights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 960px;
+            margin-top: 10px;
+        }
+        .highlight-card {
+            background: var(--glass-bg);
+            border: var(--glass-border);
+            border-radius: 16px;
+            padding: 22px;
+            text-align: left;
+        }
+        .highlight-card h3 {
+            margin: 0 0 8px 0;
+            color: var(--neon-cyan);
+            font-size: 1.05rem;
+            text-transform: uppercase;
+        }
+        .highlight-card p {
+            margin: 0;
+            font-size: 0.92rem;
+            opacity: 1;
+            animation: none;
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{mainheader :: headerFragment}"></div>
+
+<main>
+    <h2>AutoSphere Bespoke Showroom</h2>
+    <p>Select your flagship chassis, engineer bespoke paint, wheel, and performance upgrades, and reserve your build with a 10% booking deposit.</p>
+
+    <a th:href="@{/configure}" class="hero-cta">Start Your Build</a>
+
+    <div class="showroom-highlights">
+        <div class="highlight-card">
+            <h3>1. Select Flagship</h3>
+            <p>Choose between Porsche 911 GT3 RS, Lamborghini Hurac&aacute;n EVO, or Koenigsegg Agera RS.</p>
+        </div>
+        <div class="highlight-card">
+            <h3>2. Curate Upgrades</h3>
+            <p>Explore factory-validated paint, forged wheels, aero, and interior options.</p>
+        </div>
+        <div class="highlight-card">
+            <h3>3. 10 / 90 Split</h3>
+            <p>Reserve immediately with 10% down and pay the remaining 90% upon delivery.</p>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <p style="margin:0 auto; opacity:1; animation:none;">&copy; 2026 AutoSphere Showroom. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

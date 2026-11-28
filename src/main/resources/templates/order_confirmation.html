@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>AutoSphere | Order Confirmation</title>
+<link rel="stylesheet" th:href="@{/css/style1.css}">
+<style>
+    .message { max-width: 860px; width: 92%; margin: 20px auto; background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(16px); border: 1px solid rgba(0, 243, 255, 0.35); border-radius: 22px; padding: 32px; text-align: left; }
+    .message h2 { text-align: center; margin-top: 0; color: var(--neon-cyan); }
+    .message > p { text-align: center; margin: 0 auto 22px; }
+    .receipt-hero { display: grid; grid-template-columns: 1.1fr 1.2fr; gap: 22px; align-items: center; margin-bottom: 24px; background: rgba(2, 6, 23, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 18px; }
+    @media (max-width: 720px) { .receipt-hero { grid-template-columns: 1fr; } }
+    .receipt-vehicle-wrap { width: 100%; height: 210px; border-radius: 14px; overflow: hidden; background: #0b1220; border: 1px solid rgba(0, 243, 255, 0.25); }
+    .receipt-vehicle-img { width: 100% !important; max-width: 100% !important; height: 100% !important; object-fit: cover; display: block; opacity: 1 !important; animation: none !important; -webkit-mask: none !important; mask: none !important; background: transparent !important; border: none !important; box-shadow: none !important; }
+    .receipt-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .receipt-pill { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.8px; padding: 5px 12px; border-radius: 999px; background: rgba(57, 255, 20, 0.14); color: #39ff14; border: 1px solid rgba(57, 255, 20, 0.4); }
+    .receipt-pill.cyan { background: rgba(0, 243, 255, 0.14); color: #00f3ff; border-color: rgba(0, 243, 255, 0.4); }
+    .receipt-model-title { margin: 0 0 6px; font-size: 1.45rem; color: #ffffff; }
+    .receipt-sub { margin: 0; font-size: 0.9rem; color: #94a3b8; }
+    .order-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .order-field { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 16px; }
+    .order-field span { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-bottom: 4px; }
+    .order-field strong { font-size: 1.05rem; color: #ffffff; }
+    .mods-box { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 16px 20px; }
+    .mods-box h3 { margin: 0 0 10px; font-size: 0.95rem; text-transform: uppercase; color: var(--neon-lime); }
+    .mods-box ul { margin: 0; padding-left: 20px; color: #e2e8f0; }
+    .home-link { display: inline-block; margin: 18px auto 36px; padding: 14px 34px; border-radius: 50px; text-decoration: none; font-weight: 700; text-transform: uppercase; color: #050505; background: linear-gradient(135deg, var(--neon-cyan), var(--neon-lime)); box-shadow: 0 6px 22px rgba(0, 243, 255, 0.35); }
+</style>
+</head>
+<body>
+<header>
+    <h1>AUTOSPHERE SHOWROOM</h1>
+</header>
+
+<div class="message" th:if="${order != null}">
+    <h2>Build Reservation Confirmed</h2>
+    <p>Your 10% booking deposit has been authorized and your bespoke build is queued for production.</p>
+
+    <div class="receipt-hero">
+        <div class="receipt-vehicle-wrap">
+            <img class="receipt-vehicle-img"
+                 th:src="${vehicleImageUrl != null ? vehicleImageUrl : '/uploads/porsche model 1.jpg'}"
+                 th:alt="${order.baseModelName}">
+        </div>
+        <div>
+            <div class="receipt-badges">
+                <span class="receipt-pill" th:text="${order.orderNumber}">AS-000000</span>
+                <span class="receipt-pill cyan" th:if="${order.paymentTransactionId != null and !#strings.isEmpty(order.paymentTransactionId)}"
+                      th:text="${'TXN: ' + order.paymentTransactionId}">TXN: PAY-000000</span>
+                <span class="receipt-pill cyan" th:text="${order.chassisType}">CHASSIS</span>
+            </div>
+            <h3 class="receipt-model-title" th:text="${order.baseModelName}">Vehicle Model</h3>
+            <p class="receipt-sub">
+                Reserved for <strong style="color:#fff;" th:text="${order.customerName}">Customer</strong>
+                (<span th:text="${order.customerEmail}">email@example.com</span>)
+                <span th:if="${order.paymentMethod != null and !#strings.isEmpty(order.paymentMethod)}"
+                      th:text="${' • Paid via ' + order.paymentMethod}"></span>
+            </p>
+        </div>
+    </div>
+
+    <div class="order-grid">
+        <div class="order-field">
+            <span>Order Receipt</span>
+            <strong th:text="${order.orderNumber}">AS-000000</strong>
+        </div>
+        <div class="order-field" th:if="${order.paymentTransactionId != null and !#strings.isEmpty(order.paymentTransactionId)}">
+            <span>Payment Authorization ID</span>
+            <strong style="color: #00f3ff;" th:text="${order.paymentTransactionId}">PAY-000000</strong>
+        </div>
+        <div class="order-field">
+            <span>Order Status</span>
+            <strong th:text="${order.orderStatus}">CONFIRMED_DEPOSIT_PAID</strong>
+        </div>
+        <div class="order-field">
+            <span>Base Vehicle Price</span>
+            <strong>$<span th:text="${#numbers.formatDecimal(order.basePrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+        </div>
+        <div class="order-field">
+            <span>Total Build Price</span>
+            <strong>$<span th:text="${#numbers.formatDecimal(order.totalPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+        </div>
+        <div class="order-field">
+            <span>10% Booking Deposit Paid</span>
+            <strong style="color: #39ff14;">$<span th:text="${#numbers.formatDecimal(order.bookingDepositPaid, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+        </div>
+        <div class="order-field">
+            <span>90% Balance Due on Delivery</span>
+            <strong style="color: #00f3ff;">$<span th:text="${#numbers.formatDecimal(order.deliveryDuesRemaining, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+        </div>
+    </div>
+
+    <div class="mods-box">
+        <h3>Selected Modifications</h3>
+        <ul th:if="${!#sets.isEmpty(order.selectedModifications)}">
+            <li th:each="mod : ${order.selectedModifications}">
+                <span th:text="${mod.name}">Option</span>
+                (<span th:text="${mod.category}">CAT</span>) &mdash;
+                $<span th:text="${#numbers.formatDecimal(mod.price, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+            </li>
+        </ul>
+        <p th:if="${#sets.isEmpty(order.selectedModifications)}" style="margin:0; font-size:0.95rem;">
+            Standard factory build (no additional modifications selected).
+        </p>
+    </div>
+</div>
+
+<div class="message" th:if="${order == null}">
+    <h2>No Active Order Found</h2>
+    <p>Please configure a vehicle and submit your build from the Build Cart.</p>
+</div>
+
+<div style="text-align:center;">
+    <a th:href="@{/}" class="home-link">Back to Showroom</a>
+</div>
+
+<footer>
+    <p>&copy; 2026 AutoSphere Showroom. All rights reserved.</p>
+</footer>
+
+<script>
+    try { sessionStorage.removeItem('autosphere_build_cart'); } catch (e) {}
+</script>
+</body>
+</html>
